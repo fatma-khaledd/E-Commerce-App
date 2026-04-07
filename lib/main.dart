@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'screens/login_page.dart';
 import 'package:device_preview/device_preview.dart';
-import 'screens/home_page.dart';
+import 'screens/main_page.dart';
+import 'package:http/http.dart';
+
 void main() {
   runApp(
  DevicePreview(
@@ -23,7 +25,7 @@ class MyApp extends StatelessWidget {
     initialRoute: '/',
     routes: {
     '/': (context) => LoginPage(),
-    '/home_page': (context) => HomePage(),
+    '/home_page': (context) => MainPage(),
   }, );
   }
 }

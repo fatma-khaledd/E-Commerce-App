@@ -10,16 +10,14 @@ class LoginPage extends StatelessWidget {
   };
 
   Future<String?> onLogin(LoginData data) async {
-    bool isFound = false;
+    // bool isFound = false;
     for (var i in savedData.entries) {
       if (data.name == i.key && data.password == i.value) {
-        isFound = true;
-      }
-      if (isFound) {
+        // isFound = true;
         return null;
       }
     }
-    return 'Incorrect Data';
+    return 'INCORRECT Username or Password';
   }
 
 //when sign up
