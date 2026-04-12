@@ -3,7 +3,7 @@ import 'package:flutter_login/flutter_login.dart';
 class LoginPage extends StatelessWidget {
   const LoginPage({super.key});
   static const Map<String, String> savedData = {
-    'fatma006@gmail.com': '12345678',
+    'fatmakhaled@gmail.com': '12345678',
     'amira26@gmail.com': '24.2.2008',
     'mohamed177@gmail.com': 'mmmm4444',
     'toka539@gmail.com': 'toka_2008',
