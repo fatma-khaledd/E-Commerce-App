@@ -8,7 +8,6 @@ import 'package:google_nav_bar/google_nav_bar.dart';
 final List<Widget> pages = [
   HomePage(),
   WishlistPage(),
-  ProfilePage(),
   CartPage(),
 ];
 
@@ -56,7 +55,7 @@ class _MainPageState extends State<MainPage> {
         activeColor: Colors.white, // selected icon and text color
         tabBackgroundColor: Colors.deepPurple, // selected tab background color
         iconSize: 31,
-        padding: EdgeInsetsGeometry.all(22),
+        padding: EdgeInsetsGeometry.all(25),
         selectedIndex: selectedIndex, 
         onTabChange: (index) {         
          setState(() {
@@ -72,10 +71,7 @@ class _MainPageState extends State<MainPage> {
             icon: Icons.favorite_border_sharp,
             text: 'Wishlist',
                 ),
-          GButton(
-            icon: Icons.person,
-            text: 'Profile',
-              ),
+
           GButton(
             icon: Icons.shopping_cart_outlined,
             text: 'Cart',

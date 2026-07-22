@@ -17,7 +17,7 @@ class LoginPage extends StatelessWidget {
         return null;
       }
     }
-    return 'INCORRECT Username or Password';
+    return 'Incorrect Username or Password';
   }
 
 //when sign up
@@ -49,7 +49,7 @@ class LoginPage extends StatelessWidget {
     return LoginTheme(
       titleStyle: TextStyle(
         fontFamily: 'Castellar',
-        fontSize: 40.5,
+        fontSize: 30.5,
         fontWeight: FontWeight.bold,
         fontStyle: FontStyle.italic,
       ),
