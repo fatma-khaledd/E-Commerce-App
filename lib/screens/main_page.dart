@@ -1,7 +1,8 @@
 import 'package:e_commerce/screens/cart_page.dart';
-import 'package:e_commerce/screens/profile_page.dart';
 import 'package:e_commerce/screens/whishlist_page.dart';
 import 'package:e_commerce/screens/home_page.dart';
+import 'package:e_commerce/utils/app_colors.dart';
+import 'package:e_commerce/utils/app_logo.dart';
 import 'package:flutter/material.dart';
 import 'package:google_nav_bar/google_nav_bar.dart';
 
@@ -25,19 +26,10 @@ class _MainPageState extends State<MainPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.white,
       appBar: AppBar(
-        backgroundColor: Colors.deepPurple,
-        title: Text(
-          'ZaHra',
-          style: TextStyle(
-            fontFamily: 'Castellar',
-            fontSize: 33.5,
-            fontWeight: FontWeight.bold,
-            fontStyle: FontStyle.italic,
-            color: Colors.white,
-          ),
-        ),
+        backgroundColor: AppColors.deepPurple,
+        title: AppLogo(fontSize: 33.5,)
       ),
       body: IndexedStack(
         index: selectedIndex,
@@ -46,18 +38,19 @@ class _MainPageState extends State<MainPage> {
       ),
       bottomNavigationBar: GNav(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        rippleColor: Colors.grey, // tab button ripple color when pressed
-        hoverColor: Colors.grey, // tab button hover color
+        rippleColor: AppColors.grey, // tab button ripple color when pressed
+        hoverColor:AppColors.grey, // tab button hover color
         haptic: true, // haptic feedback
         duration: Duration(milliseconds: 250), // tab animation duration
         gap: 8, // the tab button gap between icon and text
-        color: Colors.black, // unselected icon color
-        activeColor: Colors.white, // selected icon and text color
-        tabBackgroundColor: Colors.deepPurple, // selected tab background color
+        color: AppColors.black, // unselected icon color
+        activeColor: AppColors.white, // selected icon and text color
+        tabBackgroundColor:AppColors.deepPurple, // selected tab background color
         iconSize: 31,
         padding: EdgeInsetsGeometry.all(25),
         selectedIndex: selectedIndex, 
-        onTabChange: (index) {         
+        onTabChange: (index) {    
+          //will handle with statemanagement instead     
          setState(() {
          selectedIndex = index;
     });

@@ -1,83 +1,33 @@
+import 'package:e_commerce/data/product_data.dart';
+import 'package:e_commerce/services/api_service.dart';
+import 'package:e_commerce/services/wishlist_service.dart';
+import 'package:e_commerce/utils/app_colors.dart';
 import 'package:flutter/material.dart';
-import '../data/wishlist_service.dart';
-import '../data/product_data.dart';
-import '../data/api_service.dart';
 
 class WishlistPage extends StatefulWidget {
   const WishlistPage({super.key});
+  static Future<void> loadWishlist() async {
+    var wishList = await WishlistService.getWishlist();
+    var allProducts = await ApiService.getProducts();
+    List<Product> productsInWishlist = allProducts
+        .where((p) => wishList.contains(p.id))
+        .toList();
+    //wishlist state will handled with cubit
+  }
 
   @override
-  State<WishlistPage> createState() => _WishlistState();
+  State<WishlistPage> createState() => _WishlistPageState();
 }
 
-class _WishlistState extends State<WishlistPage> {
-  List<String> wishlistIds = [];
-  List<Product> wishlistProducts = [];
-
+class _WishlistPageState extends State<WishlistPage> {
   @override
   void initState() {
+    // TODO: implement initState
     super.initState();
   }
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    loadWishlist();
-  }
-
-  Future<void> loadWishlist() async {
-    List<String> ids = await WishlistService.getWishlist();
-    List<Product> allProducts = await ApiService.getProducts('products');
-    List<Product> allHoodies = await ApiService.getProducts('Hoodies');
-    List<Product> all = [...allProducts, ...allHoodies];
-    List<Product> result = all.where((p) => ids.contains(p.id)).toList();
-
-    setState(() {
-      wishlistIds = ids;
-      wishlistProducts = result;
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return wishlistProducts.isEmpty
-        ? Center(child: Text('Wishlist is Empty'))
-        : GridView.builder(
-            padding: EdgeInsets.all(8),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-            ),
-            itemCount: wishlistProducts.length,
-            itemBuilder: (context, i) {
-              return Padding(
-                padding: const EdgeInsets.all(8),
-                child: Stack(
-                  children: [
-                    Positioned.fill(
-                      child: Image.network(
-                        wishlistProducts[i].thumbnail,
-                        fit: BoxFit.cover,
-                      ),
-                    ),
-                    Positioned(
-                      top: 8,
-                      right: 8,
-                      child: IconButton(
-                        onPressed: () async {
-                          await WishlistService.removeFromWishlist(
-                              wishlistProducts[i].id);
-                          loadWishlist();
-                        },
-                        icon: Icon(
-                          Icons.favorite,
-                          color: Colors.red,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            },
-          );
+    return Container();
   }
 }

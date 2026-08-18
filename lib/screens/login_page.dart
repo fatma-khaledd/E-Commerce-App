@@ -1,64 +1,70 @@
+import 'package:e_commerce/screens/home_page.dart';
+import 'package:e_commerce/utils/app_colors.dart';
+import 'package:e_commerce/utils/app_logo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_login/flutter_login.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+
 class LoginPage extends StatelessWidget {
-  const LoginPage({super.key});
-  static const Map<String, String> savedData = {
-    'fatmakhaled@gmail.com': '12345678',
-    'amira26@gmail.com': '24.2.2008',
-    'mohamed177@gmail.com': 'mmmm4444',
-    'toka539@gmail.com': 'toka_2008',
-  };
+  final emailController = TextEditingController();
+  final passwordController = TextEditingController();
+  LoginPage({super.key});
 
   Future<String?> onLogin(LoginData data) async {
-    // bool isFound = false;
-    for (var i in savedData.entries) {
-      if (data.name == i.key && data.password == i.value) {
-        // isFound = true;
-        return null;
-      }
+    try {
+      await FirebaseAuth.instance.signInWithEmailAndPassword(
+        email: emailController.text,
+        password: passwordController.text,
+      );
+      return null;
+    } on FirebaseAuthException catch (e) {
+      return e.code;
     }
-    return 'Incorrect Username or Password';
   }
 
-//when sign up
+  //when sign up
   Future<String?> onSignup(SignupData data) async {
-    return null; 
+    try {
+      FirebaseAuth.instance.createUserWithEmailAndPassword(
+        email: emailController.text,
+        password: passwordController.text,
+      );
+      return null;
+    } on FirebaseAuthException catch (e) {
+      return e.code;
+    }
   }
 
   //when recover password
   Future<String?> onRecover(String email) async {
-    return null; 
+    return null;
   }
 
   @override
   Widget build(BuildContext context) {
     return FlutterLogin(
-      title: 'zahra', 
-      theme: buildTheme(), 
+      title: AppLogo(fontSize: 45).toString(),
+      theme: buildTheme(),
       onLogin: onLogin,
       onSignup: onSignup,
       onRecoverPassword: onRecover,
       onSubmitAnimationCompleted: () {
-        Navigator.pushReplacementNamed(context, '/home_page'); 
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute<void>(builder: (context) => const HomePage()),
+        );
       },
     );
   }
 
-
   LoginTheme buildTheme() {
     return LoginTheme(
-      titleStyle: TextStyle(
-        fontFamily: 'Castellar',
-        fontSize: 30.5,
-        fontWeight: FontWeight.bold,
-        fontStyle: FontStyle.italic,
-      ),
-      errorColor: Colors.red,
-      primaryColor:  Colors.deepPurple, //background color
-      accentColor: Colors.white, // text color
+      errorColor: AppColors.red,
+      primaryColor: AppColors.deepPurple, //background color
+      accentColor: AppColors.white, // text color
       buttonTheme: LoginButtonTheme(
-        splashColor:Colors.white,
-        backgroundColor:Colors.deepPurple,
+        splashColor: AppColors.white,
+        backgroundColor: AppColors.deepPurple,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       ),
       inputTheme: InputDecorationTheme(
@@ -70,6 +76,9 @@ class LoginPage extends StatelessWidget {
           borderSide: BorderSide.none,
         ),
       ),
+      buttonStyle: const TextStyle(fontSize: 20),
+      pageColorLight: AppColors.deepPurple,
+      pageColorDark: AppColors.black,
     );
   }
 }

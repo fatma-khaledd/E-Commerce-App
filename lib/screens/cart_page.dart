@@ -1,8 +1,10 @@
+import 'package:e_commerce/utils/app_colors.dart';
+import 'package:e_commerce/widgets/custom_text.dart';
 import 'package:flutter/material.dart';
-import '../data/cart_service.dart';
+import '../services/cart_service.dart';
 import '../data/product_data.dart';
-import '../data/api_service.dart';
-import '/screens/whishlist_page.dart';
+import '../services/api_service.dart';
+
 class CartPage extends StatefulWidget {
   const CartPage({super.key});
 
@@ -16,22 +18,22 @@ class _CartPageState extends State<CartPage> {
 
   @override
   @override
-void didChangeDependencies() {
-  super.didChangeDependencies();
-  loadCart();
-}
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    loadCart();
+  }
 
   Future<void> loadCart() async {
-    List<String> ids = await CartService.getCart();
-    List<Product> allProducts = await ApiService.getProducts('products');
-    List<Product> allHoodies = await ApiService.getProducts('Hoodies');
-    List<Product> all = [...allProducts, ...allHoodies];
-    List<Product> result = all.where((p) => ids.contains(p.id)).toList();
+    // List<String> ids = await CartService.getCart();
+    // List<Product> allProducts = await ApiService.getProducts('products');
+    // List<Product> allHoodies = await ApiService.getProducts('Hoodies');
+    // List<Product> all = [...allProducts, ...allHoodies];
+    // List<Product> result = all.where((p) => ids.contains(p.id)).toList();
 
-    setState(() {
-      cartIds = ids;
-      cartProducts = result;
-    });
+    // setState(() {
+    //   cartIds = ids;
+    //   cartProducts = result;
+    // });
   }
 
   double get total =>
@@ -40,7 +42,14 @@ void didChangeDependencies() {
   @override
   Widget build(BuildContext context) {
     return cartProducts.isEmpty
-        ? Center(child: Text('Cart is Empty'))
+        ? Center(
+            child: CustomText(
+              data: 'Cart is Empty',
+              fontSize: 25,
+              fontWeight: 200,
+              textColor: AppColors.black,
+            ),
+          )
         : Column(
             children: [
               Expanded(
@@ -62,7 +71,9 @@ void didChangeDependencies() {
                         trailing: IconButton(
                           icon: Icon(Icons.delete, color: Colors.red),
                           onPressed: () async {
-                            await CartService.removeFromCart(cartProducts[i].id);
+                            await CartService.removeFromCart(
+                              cartProducts[i].id,
+                            );
                             loadCart();
                           },
                         ),
@@ -75,10 +86,10 @@ void didChangeDependencies() {
               Container(
                 padding: EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: AppColors.white,
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.grey.withOpacity(0.3),
+                      color: AppColors.deepGrey,
                       blurRadius: 5,
                       offset: Offset(0, -3),
                     ),
@@ -99,17 +110,17 @@ void didChangeDependencies() {
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
-                        color: Colors.purple,
+                        color: AppColors.purple,
                       ),
                     ),
                     ElevatedButton(
                       onPressed: () {},
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.purple,
+                        backgroundColor: AppColors.purple,
                       ),
                       child: Text(
                         'Checkout',
-                        style: TextStyle(color: Colors.white),
+                        style: TextStyle(color: AppColors.white),
                       ),
                     ),
                   ],

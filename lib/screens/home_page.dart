@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import '../data/api_service.dart';
+import '../services/api_service.dart';
 import '../data/product_data.dart';
-import '../data/wishlist_service.dart';
-import '../data/cart_service.dart';
+import '../services/wishlist_service.dart';
+import '../services/cart_service.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -13,7 +13,7 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   late TabController _tabController;
-  final List<String> myCategories = ["Bags", "Hoodies", "Shoes"];
+  dynamic  allCategories = ApiService.getCategories();
   List categories = [];
   List<Product> currentProducts = [];
   List<bool> isPressed = [];
@@ -29,10 +29,10 @@ Future<void> loadStates(List<Product> products) async {
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: myCategories.length, vsync: this);
+    _tabController = TabController(length: allCategories, vsync: this);
 
     // start with bags
-    ApiService.getProductsByCategory('products', 'bags').then((List<Product> data) {
+    ApiService.getProductsByCategory('products').then((List<Product> data) {
       setState(() {
         currentProducts = data;
       });
@@ -46,21 +46,21 @@ Future<void> loadStates(List<Product> products) async {
       _tabController.addListener(() {
         if (!_tabController.indexIsChanging) {
           if (_tabController.index == 0) {
-            ApiService.getProductsByCategory('products', 'bags').then((List<Product> data) {
+            ApiService.getProductsByCategory('products').then((List<Product> data) {
               setState(() {
                 currentProducts = data;
               });
  loadStates(data);});
           }
           if (_tabController.index == 1) {
-            ApiService.getProductsByCategory('Hoodies', 'hoodies').then((List<Product> data) {
+            ApiService.getProductsByCategory('Hoodies', ).then((List<Product> data) {
               setState(() {
                 currentProducts = data;
               });
 loadStates(data);             });
           }
           if (_tabController.index == 2) {
-            ApiService.getProductsByCategory('Hoodies', 'shoes').then((List<Product> data) {
+            ApiService.getProductsByCategory('Hoodies').then((List<Product> data) {
               setState(() {
                 currentProducts = data;
               });
@@ -99,7 +99,7 @@ Future<void> loadCartState(List<Product> products) async {
         TabBar(
           controller: _tabController,
           isScrollable: true,
-          tabs: myCategories.map((name) => Tab(text: name)).toList(),
+          tabs: allCategories.map((name) => Tab(text: name)).toList(),
           labelColor: Colors.purple,
         ),
         Expanded(
