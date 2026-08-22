@@ -2,8 +2,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 class WishlistService {
-  
-
   static String _getUid() {
     String? uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) {
@@ -45,7 +43,7 @@ class WishlistService {
           .get();
       final data = doc.data();
       if (data != null) {
-        wishlist = data['wishlist'];
+        wishlist = List<String>.from(data['wishlist']);
         return wishlist;
       } else {
         return [];
@@ -54,7 +52,8 @@ class WishlistService {
       throw e.code;
     }
   }
-    static Future<bool> isInWishlist(String productId) async {
+
+  static Future<bool> isInWishlist(String productId) async {
     final wishlist = await getWishlist();
     return wishlist.contains(productId);
   }

@@ -48,7 +48,7 @@ class CartService {
           .get();
       final data = doc.data();
       if (data != null) {
-        cartList = data['cart'];
+        cartList = List<String>.from(['cart']);
         return cartList;
       } else {
         return [];

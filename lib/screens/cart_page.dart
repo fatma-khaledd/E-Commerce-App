@@ -17,20 +17,20 @@ class CartPage extends StatelessWidget {
             return CircularProgressIndicator.adaptive();
           } else if (state is CartError) {
             return CustomText(
-              data: 'Error in fetch data',
+              data: 'Error: ${state.message}',
               fontSize: 30,
               isBold: true,
               textColor: AppColors.red,
             );
           } else if (state is CartLoaded) {
-            if (state.products.isEmpty) {
-              return CustomText(
-                data: 'The Cart is Empty',
-                fontSize: 25,
-                isBold: true,
-                textColor: AppColors.purple,
-              );
-            }
+            // if (state.products.isEmpty) {
+            //   return CustomText(
+            //     data: 'The Cart is Empty',
+            //     fontSize: 25,
+            //     isBold: true,
+            //     textColor: AppColors.purple,
+            //   );
+            // }
             double total = state.products.fold(
               0,
               (sum, product) => sum + product.price,

@@ -50,7 +50,8 @@ class _MainPageState extends State<MainPage> {
       backgroundColor: AppColors.white,
       appBar: AppBar(
         backgroundColor: AppColors.deepPurple,
-        title: AppLogo(fontSize: 33.5,)
+        title: AppLogo(fontSize: 33.5,),
+        centerTitle: true,
       ),
       body: IndexedStack(
         index: selectedIndex,
@@ -68,7 +69,7 @@ class _MainPageState extends State<MainPage> {
         activeColor: AppColors.white, // selected icon and text color
         tabBackgroundColor:AppColors.deepPurple, // selected tab background color
         iconSize: 31,
-        padding: EdgeInsetsGeometry.all(25),
+        padding: EdgeInsetsGeometry.all(23),
         selectedIndex: selectedIndex, 
         onTabChange: (index) {    
           //will handle with statemanagement instead     

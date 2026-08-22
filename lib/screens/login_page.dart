@@ -1,9 +1,9 @@
-import 'package:e_commerce/screens/home_page.dart';
 import 'package:e_commerce/screens/main_page.dart';
 import 'package:e_commerce/utils/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_login/flutter_login.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class LoginPage extends StatefulWidget {
  const LoginPage({super.key});
@@ -70,23 +70,25 @@ class _LoginPageState extends State<LoginPage> {
           borderSide: BorderSide.none,
         ),
       ),
-      buttonStyle: const TextStyle(fontSize: 20),
+      buttonStyle: const TextStyle(fontSize: 18),
       pageColorLight: AppColors.deepPurple,
       pageColorDark: AppColors.black,
-      bodyStyle: TextStyle(
-        fontFamily: 'Castellar',
-        fontSize: 33.5,
-        fontWeight: FontWeight.bold,
-        fontStyle: FontStyle.italic,
-        color: AppColors.white,
-      ),
+
+      titleStyle:  GoogleFonts.pacifico(
+          fontSize: 33.5,
+          fontWeight: FontWeight.bold,
+          fontStyle: FontStyle.italic,
+          color: AppColors.white,
+          textStyle: TextStyle(fontStyle: FontStyle.italic),
+          wordSpacing: 0.25
+        ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     return FlutterLogin(
-      title: 'ZaHra',
+      title: 'Z a H r a',
       theme: buildTheme(),
       onLogin: onLogin,
       onSignup: onSignup,

@@ -24,7 +24,7 @@ class WishlistPage extends StatelessWidget {
               textColor: AppColors.purple,
             );
           }
-          return ListView.builder(
+          return GridView.builder(
             itemCount: state.products.length,
             itemBuilder: (BuildContext context, int index) {
               return ProductButton(
@@ -36,10 +36,13 @@ class WishlistPage extends StatelessWidget {
                 id: state.products[index].id,
               );
             },
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+            ),
           );
         } else if (state is WishlistError) {
           return CustomText(
-            data: 'Error in fetch data',
+            data: 'Error: ${state.message}',
             fontSize: 30,
             isBold: true,
             textColor: AppColors.red,

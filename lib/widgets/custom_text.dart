@@ -20,7 +20,8 @@ class CustomText extends StatelessWidget {
         data,
         style: TextStyle(
           color:textColor,
-         fontWeight: (isBold) ? FontWeight.bold: FontWeight.normal
+         fontWeight: (isBold) ? FontWeight.bold: FontWeight.normal,
+         fontSize: fontSize,
         ),
       ),
     );
