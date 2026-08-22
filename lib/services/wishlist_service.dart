@@ -37,7 +37,7 @@ class WishlistService {
 
   static Future<List<String>> getWishlist() async {
     String uid = _getUid();
-    final List<String> wishlist;
+    dynamic wishlist;
     try {
       final doc = await FirebaseFirestore.instance
           .collection('users')

@@ -1,33 +1,53 @@
-import 'package:e_commerce/data/product_data.dart';
-import 'package:e_commerce/services/api_service.dart';
-import 'package:e_commerce/services/wishlist_service.dart';
+import 'package:e_commerce/cubit/wishlist_cubit.dart';
+import 'package:e_commerce/cubit/wishlist_states.dart';
 import 'package:e_commerce/utils/app_colors.dart';
+import 'package:e_commerce/widgets/custom_text.dart';
+import 'package:e_commerce/widgets/product_button.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-class WishlistPage extends StatefulWidget {
+class WishlistPage extends StatelessWidget {
   const WishlistPage({super.key});
-  static Future<void> loadWishlist() async {
-    var wishList = await WishlistService.getWishlist();
-    var allProducts = await ApiService.getProducts();
-    List<Product> productsInWishlist = allProducts
-        .where((p) => wishList.contains(p.id))
-        .toList();
-    //wishlist state will handled with cubit
-  }
-
-  @override
-  State<WishlistPage> createState() => _WishlistPageState();
-}
-
-class _WishlistPageState extends State<WishlistPage> {
-  @override
-  void initState() {
-    // TODO: implement initState
-    super.initState();
-  }
 
   @override
   Widget build(BuildContext context) {
-    return Container();
+    return BlocBuilder<WishlistCubit, WishlistStates>(
+      builder: (BuildContext context, state) {
+        if (state is WishlistLoading) {
+          return CircularProgressIndicator.adaptive();
+        } else if (state is WishlistLoaded) {
+          if (state.products.isEmpty) {
+            return CustomText(
+              data: 'The Wishlist is Empty',
+              fontSize: 25,
+              isBold: true,
+              textColor: AppColors.purple,
+            );
+          }
+          return ListView.builder(
+            itemCount: state.products.length,
+            itemBuilder: (BuildContext context, int index) {
+              return ProductButton(
+                thumbnail: state.products[index].thumbnail,
+                title: state.products[index].title,
+                price: state.products[index].price,
+                description: state.products[index].description,
+                category: state.products[index].category,
+                id: state.products[index].id,
+              );
+            },
+          );
+        } else if (state is WishlistError) {
+          return CustomText(
+            data: 'Error in fetch data',
+            fontSize: 30,
+            isBold: true,
+            textColor: AppColors.red,
+          );
+        } else {
+          return Container();
+        }
+      },
+    );
   }
 }

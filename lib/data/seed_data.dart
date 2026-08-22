@@ -1266,27 +1266,5 @@
 //     },
 //   ];
 
-//   // امسحي المنتجات القديمة
-//   print('بنمسح المنتجات القديمة...');
-//   for (int i = 1; i <= 200; i++) {
-//     await http.delete(Uri.parse('$baseUrl/$i'));
-//   }
-//   print('تم المسح ✅');
 
-//   // ضيفي المنتجات الجديدة
-//   print('بنضيف المنتجات الجديدة...');
-//   for (var product in products) {
-//     final response = await http.post(
-//       Uri.parse(baseUrl),
-//       headers: {'Content-Type': 'application/json'},
-//       body: jsonEncode(product),
-//     );
-//     if (response.statusCode == 201) {
-//       print('تم إضافة ${product["title"]} ✅');
-//     } else {
-//       print('فشل إضافة ${product["title"]} ❌');
-//     }
-//   }
-
-//   print('خلص! 🎉');
 // }

@@ -1,20 +1,25 @@
 import 'package:e_commerce/screens/home_page.dart';
+import 'package:e_commerce/screens/main_page.dart';
 import 'package:e_commerce/utils/app_colors.dart';
-import 'package:e_commerce/utils/app_logo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_login/flutter_login.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
-class LoginPage extends StatelessWidget {
-  final emailController = TextEditingController();
-  final passwordController = TextEditingController();
-  LoginPage({super.key});
+class LoginPage extends StatefulWidget {
+ const LoginPage({super.key});
+
+  @override
+  State<LoginPage> createState() => _LoginPageState();
+}
+
+class _LoginPageState extends State<LoginPage> {
+
 
   Future<String?> onLogin(LoginData data) async {
     try {
       await FirebaseAuth.instance.signInWithEmailAndPassword(
-        email: emailController.text,
-        password: passwordController.text,
+        email: data.name,
+        password: data.password,
       );
       return null;
     } on FirebaseAuthException catch (e) {
@@ -24,37 +29,26 @@ class LoginPage extends StatelessWidget {
 
   //when sign up
   Future<String?> onSignup(SignupData data) async {
-    try {
-      FirebaseAuth.instance.createUserWithEmailAndPassword(
-        email: emailController.text,
-        password: passwordController.text,
-      );
-      return null;
-    } on FirebaseAuthException catch (e) {
-      return e.code;
+    String? userName = data.name;
+    String? password = data.password;
+    if (userName != null && password != null) {
+      try {
+        await FirebaseAuth.instance.createUserWithEmailAndPassword(
+          email: data.name!,
+          password: data.password!,
+        );
+        return null;
+      } on FirebaseAuthException catch (e) {
+        return e.code;
+      }
+    } else {
+      return 'Username and Password Required';
     }
   }
 
   //when recover password
   Future<String?> onRecover(String email) async {
     return null;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return FlutterLogin(
-      title: AppLogo(fontSize: 45).toString(),
-      theme: buildTheme(),
-      onLogin: onLogin,
-      onSignup: onSignup,
-      onRecoverPassword: onRecover,
-      onSubmitAnimationCompleted: () {
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute<void>(builder: (context) => const HomePage()),
-        );
-      },
-    );
   }
 
   LoginTheme buildTheme() {
@@ -79,6 +73,30 @@ class LoginPage extends StatelessWidget {
       buttonStyle: const TextStyle(fontSize: 20),
       pageColorLight: AppColors.deepPurple,
       pageColorDark: AppColors.black,
+      bodyStyle: TextStyle(
+        fontFamily: 'Castellar',
+        fontSize: 33.5,
+        fontWeight: FontWeight.bold,
+        fontStyle: FontStyle.italic,
+        color: AppColors.white,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FlutterLogin(
+      title: 'ZaHra',
+      theme: buildTheme(),
+      onLogin: onLogin,
+      onSignup: onSignup,
+      onRecoverPassword: onRecover,
+      onSubmitAnimationCompleted: () {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute<void>(builder: (context) => const MainPage()),
+        );
+      },
     );
   }
 }

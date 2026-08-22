@@ -1,8 +1,15 @@
+import 'package:e_commerce/cubit/home_states.dart';
 import 'package:flutter/material.dart';
-import '../services/api_service.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../cubit/home_cubit.dart';
+import '../cubit/cart_cubit.dart';
+import '../cubit/cart_states.dart';
+import '../cubit/wishlist_cubit.dart';
+import '../cubit/wishlist_states.dart';
 import '../data/product_data.dart';
-import '../services/wishlist_service.dart';
-import '../services/cart_service.dart';
+import '../utils/app_colors.dart';
+import '../widgets/custom_text.dart';
+import 'product_page.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -11,159 +18,142 @@ class HomePage extends StatefulWidget {
   State<HomePage> createState() => _HomePageState();
 }
 
-class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
-  late TabController _tabController;
-  dynamic  allCategories = ApiService.getCategories();
-  List categories = [];
-  List<Product> currentProducts = [];
-  List<bool> isPressed = [];
-  List<bool> isInCart = [];
-Future<void> loadStates(List<Product> products) async {
-  List<String> wishlistIds = await WishlistService.getWishlist();
-  List<String> cartIds = await CartService.getCart();
-  setState(() {
-    isPressed = products.map((p) => wishlistIds.contains(p.id)).toList();
-    isInCart = products.map((p) => cartIds.contains(p.id)).toList();
-  });
-}
-  @override
-  void initState() {
-    super.initState();
-    _tabController = TabController(length: allCategories, vsync: this);
+class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin {
+  TabController? _tabController;
 
-    // start with bags
-    ApiService.getProductsByCategory('products').then((List<Product> data) {
-      setState(() {
-        currentProducts = data;
-      });
- loadStates(data);     });
-
-    ApiService.getCategories().then((data) {
-      setState(() {
-        categories = data;
-      });
-
-      _tabController.addListener(() {
-        if (!_tabController.indexIsChanging) {
-          if (_tabController.index == 0) {
-            ApiService.getProductsByCategory('products').then((List<Product> data) {
-              setState(() {
-                currentProducts = data;
-              });
- loadStates(data);});
-          }
-          if (_tabController.index == 1) {
-            ApiService.getProductsByCategory('Hoodies', ).then((List<Product> data) {
-              setState(() {
-                currentProducts = data;
-              });
-loadStates(data);             });
-          }
-          if (_tabController.index == 2) {
-            ApiService.getProductsByCategory('Hoodies').then((List<Product> data) {
-              setState(() {
-                currentProducts = data;
-              });
-loadStates(data);             });
-          }
-        }
-      });
-    }).catchError((error) {
-      print('Error: $error');
-    });
-  }
-Future<void> loadCartState(List<Product> products) async {
-  List<String> ids = await CartService.getCart();
-  setState(() {
-    isInCart = products.map((p) => ids.contains(p.id)).toList();
-  });
-}
-  Future<void> loadWishlistState(List<Product> products) async {
-    List<String> ids = await WishlistService.getWishlist();
-    setState(() {
-      isPressed = products.map((p) => ids.contains(p.id)).toList();
+  void _setupTabController(List<String> categories, HomeCubit cubit) {
+    if (_tabController != null) return;
+    _tabController = TabController(length: categories.length, vsync: this);
+    _tabController!.addListener(() {
+      if (!_tabController!.indexIsChanging) {
+        cubit.changeCategory(categories[_tabController!.index]);
+      }
     });
   }
 
   @override
   void dispose() {
-    _tabController.dispose();
+    _tabController?.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        TabBar(
-          controller: _tabController,
-          isScrollable: true,
-          tabs: allCategories.map((name) => Tab(text: name)).toList(),
-          labelColor: Colors.purple,
-        ),
-        Expanded(
-          child: currentProducts.isEmpty || isPressed.length != currentProducts.length || isInCart.length != currentProducts.length
-      ? Center(child: CircularProgressIndicator())
-      : GridView.builder(
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                  ),
-                  itemCount: currentProducts.length,
-                  itemBuilder:  (BuildContext context, int i) {
-  if (i >= isPressed.length || i >= isInCart.length) {
-    return Container();
-  }
-                    return Padding(
-                      padding: const EdgeInsets.all(8),
-                      child: Stack(
-                        children: [
-                          Positioned.fill(
-                            child: Image.network(
-                              currentProducts[i].thumbnail,
-                              fit: BoxFit.cover,
-                            ),
-                          ),
-                          Positioned(
-  bottom: 8,
-  right: 8,
-  child: IconButton(
-    onPressed: () async {
-      await CartService.addToCart(currentProducts[i].id);
-    },
-    icon: Icon(
-      isInCart[i] ? Icons.shopping_cart : Icons.shopping_cart_outlined,
-  color: Colors.white,
-    ),
-  ),
-),
-                          Positioned(
-                            top: 8,
-                            right: 8,
-                            child: IconButton(
-                              onPressed: () async {
-                                if (isPressed[i]) {
-                                  await WishlistService.removeFromWishlist(currentProducts[i].id);
-                                } else {
-                                  await WishlistService.addToWishlist(currentProducts[i].id);
-                                }
-                                setState(() {
-                                  isPressed[i] = !isPressed[i];
-                                });
-                              },
-                              icon: Icon(
-                                isPressed[i] ? Icons.favorite : Icons.favorite_border,
-                                color: Colors.red,
+    return BlocProvider(
+      create: (BuildContext context) {
+        HomeCubit cubit = HomeCubit();
+        cubit.loadHome();
+        return cubit;
+      },
+      child: BlocBuilder<HomeCubit, HomeState>(
+        builder: (context, state) {
+          if (state is HomeLoading) {
+            return const Center(child: CircularProgressIndicator());
+          } else if (state is HomeError) {
+            return CustomText(
+              data: 'Error: ${state.message}',
+              fontSize: 20,
+              isBold: true,
+              textColor: AppColors.red,
+            );
+          } else if (state is HomeLoaded) {
+            _setupTabController(state.categories, context.read<HomeCubit>());
+            return Column(
+              children: [
+                TabBar(
+                  controller: _tabController,
+                  isScrollable: true,
+                  labelColor: AppColors.purple,
+                  tabs: state.categories.map((name) => Tab(text: name)).toList(),
+                ),
+                Expanded(
+                  child: GridView.builder(
+                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                    ),
+                    itemCount: state.products.length,
+                    itemBuilder: (BuildContext context, int index) {
+                      Product product = state.products[index];
+                      return Padding(
+                        padding: const EdgeInsets.all(8),
+                        child: Stack(
+                          children: [
+                            Positioned.fill(
+                              child: IconButton(
+                                icon: Image.network(product.thumbnail, fit: BoxFit.cover),
+                                onPressed: () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => ProductPage(
+                                      thumbnail: product.thumbnail,
+                                      productTitle: product.title,
+                                      productPrice: product.price,
+                                      description: product.description,
+                                      productCategory: product.category,
+                                    ),
+                                  ),
+                                ),
                               ),
                             ),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
+                            Positioned(
+                              bottom: 8,
+                              right: 8,
+                              child: BlocBuilder<CartCubit, CartState>(
+                                builder: (context, cartState) {
+                                  bool isInCart = cartState is CartLoaded &&
+                                      cartState.products.any((p) => p.id == product.id);
+                                  return IconButton(
+                                    icon: Icon(
+                                      isInCart ? Icons.shopping_cart : Icons.shopping_cart_outlined,
+                                      color: AppColors.white,
+                                    ),
+                                    onPressed: () {
+                                      if (isInCart) {
+                                        context.read<CartCubit>().removeFromCart(product.id);
+                                      } else {
+                                        context.read<CartCubit>().addToCart(product.id);
+                                      }
+                                    },
+                                  );
+                                },
+                              ),
+                            ),
+                            Positioned(
+                              top: 8,
+                              right: 8,
+                              child: BlocBuilder<WishlistCubit, WishlistStates>(
+                                builder: (context, wishlistState) {
+                                  bool isInWishlist = wishlistState is WishlistLoaded &&
+                                      wishlistState.products.any((p) => p.id == product.id);
+                                  return IconButton(
+                                    icon: Icon(
+                                      isInWishlist ? Icons.favorite : Icons.favorite_border,
+                                      color: AppColors.red,
+                                    ),
+                                    onPressed: () {
+                                      if (isInWishlist) {
+                                        context.read<WishlistCubit>().removeFromWishlist(product.id);
+                                      } else {
+                                        context.read<WishlistCubit>().addToWishlist(product.id);
+                                      }
+                                    },
+                                  );
+                                },
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
                 ),
-        ),
-      ],
+              ],
+            );
+          } else {
+            return Container();
+          }
+        },
+      ),
     );
   }
 }
