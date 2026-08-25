@@ -6,15 +6,13 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class LoginPage extends StatefulWidget {
- const LoginPage({super.key});
+  const LoginPage({super.key});
 
   @override
   State<LoginPage> createState() => _LoginPageState();
 }
 
 class _LoginPageState extends State<LoginPage> {
-
-
   Future<String?> onLogin(LoginData data) async {
     try {
       await FirebaseAuth.instance.signInWithEmailAndPassword(
@@ -29,14 +27,16 @@ class _LoginPageState extends State<LoginPage> {
 
   //when sign up
   Future<String?> onSignup(SignupData data) async {
-    String? userName = data.name;
+    String? userEmail = data.name;
     String? password = data.password;
-    if (userName != null && password != null) {
+    String? username = data.additionalSignupData?['username'];
+    if (userEmail != null && password != null) {
       try {
         await FirebaseAuth.instance.createUserWithEmailAndPassword(
           email: data.name!,
           password: data.password!,
         );
+        await FirebaseAuth.instance.currentUser?.updateDisplayName(username);
         return null;
       } on FirebaseAuthException catch (e) {
         return e.code;
@@ -74,16 +74,21 @@ class _LoginPageState extends State<LoginPage> {
       pageColorLight: AppColors.deepPurple,
       pageColorDark: AppColors.black,
 
-      titleStyle:  GoogleFonts.pacifico(
-          fontSize: 33.5,
-          fontWeight: FontWeight.bold,
-          fontStyle: FontStyle.italic,
-          color: AppColors.white,
-          textStyle: TextStyle(fontStyle: FontStyle.italic),
-          wordSpacing: 0.25
-        ),
+      titleStyle: GoogleFonts.pacifico(
+        fontSize: 33.5,
+        fontWeight: FontWeight.bold,
+        fontStyle: FontStyle.italic,
+        color: AppColors.white,
+        textStyle: TextStyle(fontStyle: FontStyle.italic),
+        wordSpacing: 0.25,
+      ),
     );
   }
+
+  // String? userValidator (value) {
+  //   if (value == null || value.isEmpty) {
+  //     return 'Email is required';
+  //   }}
 
   @override
   Widget build(BuildContext context) {
@@ -93,6 +98,11 @@ class _LoginPageState extends State<LoginPage> {
       onLogin: onLogin,
       onSignup: onSignup,
       onRecoverPassword: onRecover,
+      additionalSignupFields: [
+        const UserFormField(keyName: 'username', displayName: 'Username'),
+      ],
+
+      // userValidator: ,
       onSubmitAnimationCompleted: () {
         Navigator.pushReplacement(
           context,
